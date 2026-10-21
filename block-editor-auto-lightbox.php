@@ -1,18 +1,17 @@
 <?php
 /**
- * Plugin Name: Block Editor Auto Lightbox
- * Plugin URI:  https://github.com/juditth/block-editor-auto-lightbox/
+ * Plugin Name: Atlas Auto Lightbox
  * Description: Automatically adds a lightbox to images in WordPress blocks with support for lazy loading and original image URLs.
- * Version:     1.0.8
+ * Version:     1.0.9
  * Author:      Jitka Klingenbergová
- * Author URI:  https://vyladeny-web.cz/
- * License:     GPL-2.0-or-later
+ * Author URI:  https://vyladeny-web.cz/atlas-plugins/
+ * License:     GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: block-editor-auto-lightbox
  * Domain Path: /languages
- * Requires at least: 5.8
- * Requires PHP: 7.4
- * Stable Tag: 1.0.8
+ * Requires at least: 6.0
+ * Requires PHP: 8.2
+ * Stable Tag: 1.0.9
  */
 
 // Exit if accessed directly
@@ -21,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('BEAL_VERSION', '1.0.8');
+define('BEAL_VERSION', '1.0.9');
 define('BEAL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('BEAL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('BEAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -166,11 +165,12 @@ class Block_Editor_Auto_Lightbox
     public function add_admin_menu()
     {
         add_options_page(
-            esc_html__('Auto Lightbox Settings', 'block-editor-auto-lightbox'),
-            esc_html__('Auto Lightbox', 'block-editor-auto-lightbox'),
+            esc_html__('Atlas Auto Lightbox Settings', 'block-editor-auto-lightbox'),
+            esc_html__('Atlas Auto Lightbox', 'block-editor-auto-lightbox'),
             'manage_options',
             'block-editor-auto-lightbox',
-            array($this, 'render_settings_page')
+            array($this, 'render_settings_page'),
+            58
         );
     }
 
@@ -510,7 +510,10 @@ class Block_Editor_Auto_Lightbox
      */
     public function add_settings_link($links)
     {
-        $settings_link = '<a href="' . admin_url('options-general.php?page=block-editor-auto-lightbox') . '">' . esc_html__('Settings', 'block-editor-auto-lightbox') . '</a>';
+        if (!current_user_can('manage_options')) {
+            return $links;
+        }
+        $settings_link = '<a href="' . esc_url(admin_url('options-general.php?page=block-editor-auto-lightbox')) . '">' . esc_html__('Settings') . '</a>';
         array_unshift($links, $settings_link);
         return $links;
     }

@@ -1,10 +1,10 @@
-=== Auto Lightbox for Blocks ===
+=== Atlas Auto Lightbox ===
 Contributors: Jitka Klingenbergová
 Tags: lightbox, gallery, blocks, image, glightbox
-Requires at least: 5.8
+Requires at least: 6.0
 Tested up to: 6.9
-Stable Tag: 1.0.8
-Requires PHP: 7.4
+Stable Tag: 1.0.9
+Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Automatically adds a responsive lightbox to your WordPress block images. Support
 
 == Description ==
 
-Auto Lightbox for Blocks is a lightweight, zero-configuration plugin that automatically adds a beautiful lightbox to your WordPress image and gallery blocks. Built with the powerful GLightbox library.
+Atlas Auto Lightbox is a lightweight, zero-configuration plugin that automatically adds a beautiful lightbox to your WordPress image and gallery blocks. Built with the powerful GLightbox library.
 
 **Key Features:**
 
@@ -25,9 +25,9 @@ Auto Lightbox for Blocks is a lightweight, zero-configuration plugin that automa
 
 == Installation ==
 
-1.  Upload the plugin files to the `/wp-content/plugins/auto-lightbox-for-blocks` directory, or install the plugin through the WordPress plugins screen.
+1.  Upload the plugin files to the `/wp-content/plugins/block-editor-auto-lightbox` directory, or install the plugin through the WordPress plugins screen.
 2.  Activate the plugin through the 'Plugins' screen in WordPress.
-3.  Navigate to **Settings -> Auto Lightbox** to configure options (optional).
+3.  Navigate to **Settings -> Atlas Auto Lightbox** to configure options (optional).
 
 == Frequently Asked Questions ==
 
@@ -35,6 +35,13 @@ Auto Lightbox for Blocks is a lightweight, zero-configuration plugin that automa
 Yes! You can add any CSS selector in the plugin settings to target custom blocks or containers.
 
 == Changelog ==
+
+= 1.0.9 =
+
+* Use the Atlas Auto Lightbox display name without changing plugin identifiers.
+* Standardize author, GPL license and PHP 8.2+/WordPress 6.0+ requirements.
+* Align menu position and provide a localized, permission-aware Settings link.
+* Correct documentation and update metadata.
 
 = 1.0.8 =
 *   Fix release version to udpate plugin properly
