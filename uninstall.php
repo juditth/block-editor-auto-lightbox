@@ -12,3 +12,4 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 
 // Delete options
 delete_option('beal_settings');
+delete_option('beal_version');

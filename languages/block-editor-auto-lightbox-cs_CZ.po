@@ -1,0 +1,150 @@
+# Czech translations for block-editor-auto-lightbox.
+# Distributed under the plugin license.
+msgid ""
+msgstr ""
+"Project-Id-Version: block-editor-auto-lightbox 2.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:54+0100\n"
+"PO-Revision-Date: 2026-12-26 12:58+0100\n"
+"Last-Translator: Atlas\n"
+"Language: cs_CZ\n"
+"Language-Team: cs_CZ\n"
+"Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+msgid "Atlas Auto Lightbox Settings"
+msgstr "Nastavení Atlas Auto Lightbox"
+
+msgid "Atlas Auto Lightbox"
+msgstr "Atlas Auto Lightbox"
+
+msgid "General Settings"
+msgstr "Základní nastavení"
+
+msgid "Enable Lightbox"
+msgstr "Zapnout lightbox"
+
+msgid "Enable automatic lightbox for images"
+msgstr "Automaticky otevírat obrázky ve zvětšeném náhledu"
+
+msgid "Support Standard Images"
+msgstr "Bloky obrázků"
+
+msgid "Automatically target standard WordPress Image blocks (.wp-block-image)"
+msgstr "Použít pro standardní bloky Obrázek ve WordPressu (.wp-block-image)"
+
+msgid "Support Standard Galleries"
+msgstr "Bloky galerií"
+
+msgid "Automatically target standard WordPress Gallery blocks (.wp-block-gallery)"
+msgstr "Použít pro standardní bloky Galerie ve WordPressu (.wp-block-gallery)"
+
+msgid "Custom Block Selectors"
+msgstr "Vlastní selektory bloků"
+
+msgid ""
+"Enter CSS selectors for any other custom blocks or containers (one per "
+"line or comma-separated)"
+msgstr ""
+"Zadejte CSS selektory dalších bloků nebo kontejnerů. Oddělte je čárkou "
+"nebo novým řádkem."
+
+msgid "Global Page Gallery"
+msgstr "Společná galerie stránky"
+
+msgid "Merge ALL images on the page into a single global lightbox gallery"
+msgstr "Spojit všechny obrázky na stránce do jedné galerie"
+
+msgid "Lightbox Behavior"
+msgstr "Chování lightboxu"
+
+msgid "Loop Gallery"
+msgstr "Procházení dokola"
+
+msgid "Enable infinite loop navigation"
+msgstr "Po posledním obrázku přejít znovu na první"
+
+msgid "Touch Navigation"
+msgstr "Dotykové ovládání"
+
+msgid "Enable touch/swipe navigation"
+msgstr "Umožnit přechod mezi obrázky tažením prstu"
+
+msgid "Close on Outside Click"
+msgstr "Zavření kliknutím mimo obrázek"
+
+msgid "Close lightbox when clicking outside"
+msgstr "Zavřít náhled po kliknutí na pozadí"
+
+msgid "Choose which images open in a lightbox and how visitors navigate them."
+msgstr ""
+"Vyberte, které obrázky se otevřou v náhledu a jak mezi nimi návštěvníci "
+"přejdou."
+
+msgid "How to Use"
+msgstr "Jak používat lightbox"
+
+msgid ""
+"This plugin automatically adds a lightbox to all images within the "
+"specified block selectors. No additional configuration needed!"
+msgstr ""
+"Plugin automaticky přidá zvětšený náhled obrázkům ve vybraných blocích. "
+"Další nastavení není nutné."
+
+msgid "Features:"
+msgstr "Funkce"
+
+msgid "✓ Automatic detection of original full-size images"
+msgstr "✓ Automatické rozpoznání původní velikosti obrázku"
+
+msgid "✓ Support for standard WordPress Image & Gallery blocks"
+msgstr "✓ Podpora standardních bloků Obrázek a Galerie"
+
+msgid "✓ Accessible Lightbox implementation"
+msgstr "✓ Přístupný náhled obrázků"
+
+msgid "✓ Support for lazy-loaded images"
+msgstr "✓ Podpora odloženého načítání obrázků"
+
+msgid "✓ Smart gallery grouping"
+msgstr "✓ Seskupování obrázků do galerií"
+
+msgid "✓ Touch/swipe navigation support"
+msgstr "✓ Ovládání tažením prstu"
+
+msgid "Accessibility Note:"
+msgstr "Přístupnost"
+
+msgid ""
+"This plugin is built with accessibility in mind. The lightbox "
+"functionality uses ARIA attributes and keyboard navigation is fully "
+"supported."
+msgstr "Náhled používá atributy ARIA a lze ho ovládat klávesnicí."
+
+msgid "Default Block Selectors:"
+msgstr "Výchozí selektory bloků"
+
+msgid ""
+"You can customize the selectors above to target specific blocks or areas "
+"of your site."
+msgstr ""
+"Pomocí vlastních selektorů výše můžete vybrat konkrétní bloky nebo části "
+"webu."
+
+msgid "View larger image"
+msgstr "Zvětšit obrázek"
+
+msgid "Image gallery"
+msgstr "Galerie obrázků"
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "Previous image"
+msgstr "Předchozí obrázek"
+
+msgid "Next image"
+msgstr "Další obrázek"

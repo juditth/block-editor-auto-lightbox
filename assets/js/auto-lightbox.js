@@ -1,5 +1,5 @@
 /**
- * Auto Lightbox for Blocks
+ * Atlas Auto Lightbox
  * Automatically adds GLightbox to images in specified blocks
  * 
  * @package Block_Editor_Auto_Lightbox
@@ -35,7 +35,7 @@
 
                 return {
                     url: url,
-                    width: parseInt(widthStr) || 0
+                    width: parseFloat(widthStr) || 0
                 };
             });
 
@@ -48,7 +48,7 @@
         }
 
         // 2. Fallback to data-src or src
-        let candidateUrl = urlFromSrcset || img.getAttribute('data-src') || img.src;
+        const candidateUrl = urlFromSrcset || img.getAttribute('data-src') || img.src;
 
         // Skip invalid or empty URLs
         if (!candidateUrl || candidateUrl.startsWith('data:')) {
@@ -56,219 +56,121 @@
         }
 
         // 3. Strip WordPress size suffixes (e.g. -150x150, -1024x768)
-        const originalUrl = candidateUrl.replace(/-\d+x\d+(\.[a-zA-Z]+)$/, '$1');
+        const originalUrl = candidateUrl.replace(/-\d+x\d+(\.[a-zA-Z0-9]+)(?=[?#]|$)/, '$1');
 
         return originalUrl;
     }
 
-    /**
-     * Check if image should be excluded from lightbox
-     * 
-     * @param {HTMLImageElement} img - The image element
-     * @return {boolean} True if should be excluded
-     */
-    function shouldExcludeImage(img) {
-        // Check if image is lazy loaded (has data-src/srcset)
-        const isLazy = img.getAttribute('data-src') || img.getAttribute('data-srcset');
-
-        // Skip invalid images, SVGs, or placeholders (unless lazy loaded)
-        if ((!img.src && !isLazy) ||
-            (img.src && img.src.toLowerCase().endsWith('.svg')) ||
-            (img.src && img.src.toLowerCase().includes('.svg?')) ||
-            (img.src && img.src.startsWith('data:') && !isLazy) ||
-            img.closest('iframe')) {
-            return true;
-        }
-
-        return false;
-    }
-
-    // Track processed containers and global lightbox
-    const processedContainers = new WeakSet();
-    let globalLightbox = null;
-
-    /**
-     * Process images and add lightbox functionality
-     * 
-     * @param {string} blockSelector - CSS selector for target blocks
-     * @param {boolean} groupPageImages - Whether to group ALL images on page
-     */
-    function processImages(blockSelector, groupPageImages) {
-        if (!blockSelector) return;
-
-        const selectors = blockSelector.split(',').map(s => s.trim()).filter(s => s.length > 0);
-
-        selectors.forEach((selector, selectorIndex) => {
-            const containers = document.querySelectorAll(selector);
-
-            containers.forEach((container, containerIndex) => {
-                // Prevent duplicate processing of the same container
-                if (processedContainers.has(container)) {
-                    return;
-                }
-
-                // Safety: If this container is a wp-block-image (single) BUT it is inside a wp-block-gallery, 
-                // SKIP IT. Let the gallery handle it.
-                if (container.classList.contains('wp-block-image') && container.closest('.wp-block-gallery')) {
-                    return;
-                }
-
-                const images = container.querySelectorAll('img');
-                if (images.length === 0) return;
-
-                // Unique selector class for this block
-                const blockUniqueId = `beal-group-${selectorIndex}-${containerIndex}`;
-                const finalSelectorClass = groupPageImages ? 'beal-global' : blockUniqueId;
-
-                images.forEach((img) => {
-                    // Skip excluded images
-                    if (shouldExcludeImage(img)) {
-                        return;
-                    }
-
-                    const originalUrl = getOriginalImageUrl(img);
-                    if (!originalUrl) {
-                        return;
-                    }
-
-                    let link;
-                    // Wrap image in a link if not already wrapped
-                    if (img.parentElement.tagName !== 'A') {
-                        link = document.createElement('a');
-                        link.href = originalUrl;
-                        link.classList.add('glightbox');
-                        link.classList.add(finalSelectorClass);
-                        link.setAttribute('data-description', img.alt || '');
-                        link.setAttribute('aria-label', img.alt ? 'View larger image: ' + img.alt : 'View larger image');
-
-                        img.parentNode.insertBefore(link, img);
-                        link.appendChild(img);
-                    } else {
-                        // If already wrapped, ensure it works with lightbox
-                        link = img.parentElement;
-                        link.classList.add('glightbox');
-                        link.classList.add(finalSelectorClass);
-
-                        // Force href to original URL if it points to itself, is empty, or IS NOT an image link (e.g. attachment page)
-                        const cleanHref = link.href.split('?')[0].toLowerCase();
-                        const isImageLink = /\.(jpeg|jpg|gif|png|webp|bmp|svg)$/i.test(cleanHref);
-
-                        if (!isImageLink || link.href.includes(img.src) || link.href === '') {
-                            link.href = originalUrl;
-                            link.setAttribute('data-type', 'image'); // Hint GLightbox it's an image
-                        }
-
-                        // Add description if not present
-                        if (!link.getAttribute('data-description') && img.alt) {
-                            link.setAttribute('data-description', img.alt);
-                        }
-
-                        // Add accessibility label if missing
-                        if (!link.hasAttribute('aria-label')) {
-                            link.setAttribute('aria-label', img.alt ? 'View larger image: ' + img.alt : 'View larger image');
-                        }
-                    }
-                });
-
-                // Initialize GLightbox for this specific block if not grouping globally
-                if (!groupPageImages) {
-                    GLightbox({
-                        selector: '.' + blockUniqueId,
-                        touchNavigation: bealSettings.touchNavigation,
-                        loop: bealSettings.loop,
-                        autoplayVideos: bealSettings.autoplayVideos,
-                        closeButton: bealSettings.closeButton,
-                        closeOnOutsideClick: bealSettings.closeOnOutsideClick,
-                        preload: bealSettings.preload,
-                        descPosition: false
-                    });
-                }
-
-                processedContainers.add(container);
-            });
-        });
-
-        // If global grouping is enabled, initialize/reload the global lightbox
-        if (groupPageImages) {
-            if (!globalLightbox) {
-                globalLightbox = GLightbox({
-                    selector: '.beal-global',
-                    touchNavigation: bealSettings.touchNavigation,
-                    loop: bealSettings.loop,
-                    autoplayVideos: bealSettings.autoplayVideos,
-                    closeButton: bealSettings.closeButton,
-                    closeOnOutsideClick: bealSettings.closeOnOutsideClick,
-                    preload: bealSettings.preload,
-                    descPosition: false
-                });
-            } else {
-                globalLightbox.reload();
-            }
-        }
-    }
-
-    /**
-     * Initialize lightbox
-     */
     function initLightbox() {
-        // Check if GLightbox is loaded
-        if (typeof GLightbox === 'undefined') {
-            console.error('Block Editor Auto Lightbox: GLightbox library not loaded');
-            return;
-        }
+        if (typeof GLightbox !== 'function' || typeof bealSettings === 'undefined') return;
 
-        // Check if settings are available
-        if (typeof bealSettings === 'undefined') {
-            console.error('Block Editor Auto Lightbox: Settings not found');
-            return;
-        }
-
-        // Build selector string
-        let selectors = [];
-        // Handle new standard flags (with fallbacks/defaults)
-        if (bealSettings.hasAutoWpImage !== false) selectors.push('.wp-block-image');
-        if (bealSettings.hasAutoWpGallery !== false) selectors.push('.wp-block-gallery');
-
-        // Add custom selectors
-        if (bealSettings.blockSelector) {
-            // Split by comma or newline to handle textarea input
-            const customSelectors = bealSettings.blockSelector.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
-            selectors = selectors.concat(customSelectors);
-        }
-
-        // Deduplicate
-        selectors = [...new Set(selectors)];
-        const finalSelectorString = selectors.join(', ');
-
-        // Process initial images
-        processImages(finalSelectorString, bealSettings.groupPageImages);
-
-        // Handle dynamically loaded content (e.g., infinite scroll, AJAX)
-        const observer = new MutationObserver(function (mutations) {
-            let shouldReprocess = false;
-            mutations.forEach(function (mutation) {
-                if (mutation.addedNodes.length) {
-                    shouldReprocess = true;
-                }
-            });
-
-            if (shouldReprocess) {
-                processImages(finalSelectorString, bealSettings.groupPageImages);
+        const settings = bealSettings;
+        const selectors = [];
+        if (settings.hasAutoWpImage !== false) selectors.push('.wp-block-image');
+        if (settings.hasAutoWpGallery !== false) selectors.push('.wp-block-gallery');
+        for (const raw of (settings.blockSelector || '').split(/[\n,]+/)) {
+            const selector = raw.trim();
+            if (!selector) continue;
+            try {
+                document.body.matches(selector);
+                selectors.push(selector);
+            } catch {
+                // A typo in one custom selector must not disable the other blocks.
             }
-        });
+        }
+        if (!selectors.length) return;
+        const selector = selectors.join(',');
+        const groups = new WeakMap();
 
-        // Observe the entire document for changes
-        observer.observe(document.body, {
-            childList: true,
-            subtree: true
+        function prepare(img) {
+            if (img.closest('.wp-lightbox-container, .wp-lightbox-overlay, .glightbox-container, button')) return;
+            const gallery = img.closest('.wp-block-gallery');
+            const container = gallery || img.closest(selector);
+            if (!container || (gallery && !gallery.matches(selector))) return;
+
+            const media = img.closest('picture') || img;
+            let link = media.closest('a');
+            if (link && groups.has(link)) {
+                groups.set(link, container);
+                return;
+            }
+            const original = getOriginalImageUrl(img);
+            if (!original || /\.svg(?:[?#]|$)/i.test(original)) return;
+            if (link) {
+                // Keep navigation and download links working as authored.
+                if (link.hasAttribute('download') || link.classList.contains('glightbox')) return;
+                if (link.getAttribute('href') && !/\.(jpe?g|gif|png|webp|bmp|avif)$/i.test(link.pathname)) return;
+                if (!link.getAttribute('href') || link.href === img.src) link.setAttribute('href', original);
+            } else {
+                link = document.createElement('a');
+                link.setAttribute('href', original);
+                media.before(link);
+                link.appendChild(media);
+            }
+            groups.set(link, container);
+            link.classList.add('glightbox');
+            if (!link.hasAttribute('aria-label')) {
+                link.setAttribute('aria-label', (settings.viewLarger || 'View larger image') + (img.alt ? ': ' + img.alt : ''));
+            }
+        }
+
+        function scan(root) {
+            if (root.nodeType !== Node.ELEMENT_NODE || root.closest('.glightbox-container')) return;
+            if (root.matches('img')) prepare(root);
+            else root.querySelectorAll('img').forEach(prepare);
+        }
+        scan(document.body);
+        const observer = new MutationObserver(records => {
+            for (const record of records) record.addedNodes.forEach(scan);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        // Resolve current group membership at open time, including AJAX additions and removals.
+        document.addEventListener('click', event => {
+            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+                event.shiftKey || event.altKey) return;
+            const link = event.target.closest('a.glightbox');
+            if (!link || !groups.has(link)) return;
+            const group = groups.get(link);
+            const scope = settings.groupPageImages ? document : group;
+            const links = Array.from(scope.querySelectorAll('a.glightbox')).filter(item =>
+                groups.has(item) && (settings.groupPageImages || groups.get(item) === group));
+            const index = links.indexOf(link);
+            if (index < 0) return;
+            event.preventDefault();
+            const viewer = GLightbox({
+                elements: links.map(item => ({
+                    href: item.href,
+                    type: 'image',
+                    alt: item.querySelector('img')?.alt || ''
+                })),
+                touchNavigation: settings.touchNavigation,
+                loop: settings.loop,
+                autoplayVideos: settings.autoplayVideos,
+                closeButton: settings.closeButton,
+                closeOnOutsideClick: settings.closeOnOutsideClick,
+                preload: settings.preload,
+                descPosition: false
+            });
+            viewer.on('close', () => {
+                if (link.isConnected) link.focus({ preventScroll: true });
+            });
+            viewer.openAt(index);
+            const dialog = document.getElementById('glightbox-body');
+            if (dialog) {
+                dialog.setAttribute('aria-label', settings.galleryLabel || 'Image gallery');
+                dialog.setAttribute('aria-modal', 'true');
+                dialog.querySelector('.gclose')?.setAttribute('aria-label', settings.closeLabel || 'Close');
+                dialog.querySelector('.gprev')?.setAttribute('aria-label', settings.prevLabel || 'Previous image');
+                dialog.querySelector('.gnext')?.setAttribute('aria-label', settings.nextLabel || 'Next image');
+                dialog.focus({ preventScroll: true });
+            }
         });
     }
 
-    // Initialize when DOM is ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initLightbox);
     } else {
         initLightbox();
     }
-
 })();

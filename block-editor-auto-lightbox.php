@@ -1,17 +1,18 @@
 <?php
 /**
  * Plugin Name: Atlas Auto Lightbox
+ * Plugin URI: https://github.com/juditth/block-editor-auto-lightbox/
  * Description: Automatically adds a lightbox to images in WordPress blocks with support for lazy loading and original image URLs.
- * Version:     1.0.9
- * Author:      Jitka Klingenbergová
- * Author URI:  https://vyladeny-web.cz/atlas-plugins/
- * License:     GPLv2 or later
+ * Version: 2.0.0
+ * Author: Jitka Klingenbergová
+ * Author URI: https://vyladeny-web.cz/atlas-plugins/
+ * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: block-editor-auto-lightbox
  * Domain Path: /languages
- * Requires at least: 6.0
+ * Requires at least: 7.0
  * Requires PHP: 8.2
- * Stable Tag: 1.0.9
+ * Update URI: https://vyladeny-web.cz/plugins/block-editor-auto-lightbox/
  */
 
 // Exit if accessed directly
@@ -20,7 +21,11 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('BEAL_VERSION', '1.0.9');
+add_action('init', static function (): void {
+    load_plugin_textdomain('block-editor-auto-lightbox', false, dirname(plugin_basename(__FILE__)) . '/languages');
+}, 0);
+
+define('BEAL_VERSION', '2.0.0');
 define('BEAL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('BEAL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('BEAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -67,8 +72,9 @@ class Block_Editor_Auto_Lightbox
         $this->init_hooks();
         $this->load_dependencies();
 
-        // Ensure settings are always up to date
-        add_action('plugins_loaded', array($this, 'maybe_upgrade_settings'));
+        if (get_option('beal_version') !== BEAL_VERSION) {
+            $this->maybe_upgrade_settings();
+        }
     }
 
     /**
@@ -76,10 +82,6 @@ class Block_Editor_Auto_Lightbox
      */
     private function init_hooks()
     {
-        // Activation and deactivation hooks
-        register_activation_hook(__FILE__, array($this, 'activate'));
-        register_deactivation_hook(__FILE__, array($this, 'deactivate'));
-
         // Admin hooks
         add_action('admin_menu', array($this, 'add_admin_menu'));
         add_action('admin_init', array($this, 'register_settings'));
@@ -134,7 +136,6 @@ class Block_Editor_Auto_Lightbox
      */
     private function maybe_upgrade_settings()
     {
-        $current_version = get_option('beal_version', '0.0.0');
         $defaults = $this->get_default_settings();
 
         // Get existing settings or empty array
@@ -185,7 +186,7 @@ class Block_Editor_Auto_Lightbox
         add_settings_section(
             'beal_general_section',
             esc_html__('General Settings', 'block-editor-auto-lightbox'),
-            array($this, 'general_section_callback'),
+            null,
             'block-editor-auto-lightbox'
         );
 
@@ -225,12 +226,18 @@ class Block_Editor_Auto_Lightbox
         );
 
         // Custom Block Selector
+        add_settings_section(
+            'beal_selectors_section',
+            esc_html__('Custom Block Selectors', 'block-editor-auto-lightbox'),
+            null,
+            'block-editor-auto-lightbox'
+        );
         add_settings_field(
             'block_selector',
             esc_html__('Custom Block Selectors', 'block-editor-auto-lightbox'),
             array($this, 'textarea_field_callback'),
             'block-editor-auto-lightbox',
-            'beal_general_section',
+            'beal_selectors_section',
             array('field' => 'block_selector', 'description' => esc_html__('Enter CSS selectors for any other custom blocks or containers (one per line or comma-separated)', 'block-editor-auto-lightbox'))
         );
 
@@ -249,7 +256,7 @@ class Block_Editor_Auto_Lightbox
         add_settings_section(
             'beal_behavior_section',
             esc_html__('Lightbox Behavior', 'block-editor-auto-lightbox'),
-            array($this, 'behavior_section_callback'),
+            null,
             'block-editor-auto-lightbox'
         );
 
@@ -294,7 +301,7 @@ class Block_Editor_Auto_Lightbox
         $sanitized['enabled'] = isset($input['enabled']) ? true : false;
         $sanitized['auto_wp_image'] = isset($input['auto_wp_image']) ? true : false;
         $sanitized['auto_wp_gallery'] = isset($input['auto_wp_gallery']) ? true : false;
-        $sanitized['block_selector'] = sanitize_textarea_field($input['block_selector']);
+        $sanitized['block_selector'] = sanitize_textarea_field($input['block_selector'] ?? '');
         $sanitized['group_page_images'] = isset($input['group_page_images']) ? true : false;
         $sanitized['touch_navigation'] = isset($input['touch_navigation']) ? true : false;
         $sanitized['loop'] = isset($input['loop']) ? true : false;
@@ -307,19 +314,6 @@ class Block_Editor_Auto_Lightbox
     }
 
     /**
-     * Section callbacks
-     */
-    public function general_section_callback()
-    {
-        echo '<p>' . esc_html__('Configure the basic lightbox settings and target blocks.', 'block-editor-auto-lightbox') . '</p>';
-    }
-
-    public function behavior_section_callback()
-    {
-        echo '<p>' . esc_html__('Customize how the lightbox behaves when opened.', 'block-editor-auto-lightbox') . '</p>';
-    }
-
-    /**
      * Field callbacks
      */
     public function checkbox_field_callback($args)
@@ -329,9 +323,9 @@ class Block_Editor_Auto_Lightbox
         $label = $args['label'];
         $value = isset($options[$field]) ? $options[$field] : 0;
 
-        echo '<label>';
+        echo '<label class="aa-row"><strong>' . esc_html($args['title']) . '</strong>';
+        echo '<span class="description">' . esc_html($label) . '</span>';
         echo '<input type="checkbox" name="beal_settings[' . esc_attr($field) . ']" value="1" ' . checked($value, 1, false) . '>';
-        echo ' ' . esc_html($label);
         echo '</label>';
     }
 
@@ -342,7 +336,8 @@ class Block_Editor_Auto_Lightbox
         $description = isset($args['description']) ? $args['description'] : '';
         $value = isset($options[$field]) ? $options[$field] : '';
 
-        echo '<textarea name="beal_settings[' . esc_attr($field) . ']" rows="5" cols="50" class="large-text code">' . esc_textarea($value) . '</textarea>';
+        echo '<p><label for="beal-selectors"><strong>' . esc_html($args['title']) . '</strong></label></p>';
+        echo '<textarea id="beal-selectors" name="beal_settings[' . esc_attr($field) . ']" rows="5" cols="50" class="large-text code">' . esc_textarea($value) . '</textarea>';
         if ($description) {
             echo '<p class="description">' . esc_html($description) . '</p>';
         }
@@ -357,24 +352,43 @@ class Block_Editor_Auto_Lightbox
             return;
         }
 
-        //settings_errors('beal_messages');
+        global $wp_settings_fields, $wp_settings_sections;
+        $page = 'block-editor-auto-lightbox';
         ?>
-        <div class="wrap beal-settings-wrap">
-            <h1>
-                <?php echo esc_html(get_admin_page_title()); ?>
-            </h1>
+        <div class="wrap atlas-admin">
+            <header class="aa-head"><div>
+                <h1>Atlas Auto Lightbox <small>v<?php echo esc_html(BEAL_VERSION); ?></small></h1>
+                <p><?php esc_html_e('Choose which images open in a lightbox and how visitors navigate them.', 'block-editor-auto-lightbox'); ?></p>
+            </div></header>
             <form action="options.php" method="post">
+                <?php settings_fields('beal_settings_group'); ?>
                 <?php
-                settings_fields('beal_settings_group');
-                do_settings_sections('block-editor-auto-lightbox');
-                submit_button(esc_html__('Save Settings', 'block-editor-auto-lightbox'));
-                ?>
+                $icons = array(
+                    'beal_general_section' => 'dashicons-format-gallery',
+                    'beal_selectors_section' => 'dashicons-editor-code',
+                    'beal_behavior_section' => 'dashicons-controls-repeat',
+                );
+                foreach ($wp_settings_sections[$page] as $section) :
+                    $general = $section['id'] === 'beal_general_section';
+                    ?>
+                    <details class="aa-section" <?php if ($general) echo 'open'; ?>>
+                        <summary><span class="dashicons <?php echo esc_attr($icons[$section['id']] ?? 'dashicons-admin-generic'); ?>" aria-hidden="true"></span><?php echo esc_html($section['title']); ?></summary>
+                        <div class="aa-body">
+                            <?php
+                            if (is_callable($section['callback'])) {
+                                call_user_func($section['callback'], $section);
+                            }
+                            foreach (($wp_settings_fields[$page][$section['id']] ?? array()) as $field) {
+                                call_user_func($field['callback'], $field['args'] + array('title' => $field['title']));
+                            } ?>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
+                <?php submit_button(); ?>
             </form>
-
-            <div class="beal-info-box">
-                <h2>
-                    <?php esc_html_e('How to Use', 'block-editor-auto-lightbox'); ?>
-                </h2>
+            <details class="aa-section">
+                <summary><span class="dashicons dashicons-editor-help" aria-hidden="true"></span><?php esc_html_e('How to Use', 'block-editor-auto-lightbox'); ?></summary>
+            <div class="aa-body">
                 <p>
                     <?php esc_html_e('This plugin automatically adds a lightbox to all images within the specified block selectors. No additional configuration needed!', 'block-editor-auto-lightbox'); ?>
                 </p>
@@ -413,12 +427,13 @@ class Block_Editor_Auto_Lightbox
                 <h3>
                     <?php esc_html_e('Default Block Selectors:', 'block-editor-auto-lightbox'); ?>
                 </h3>
-                <code>.wp-block-post-content, .entry-content, .wp-block-group</code>
+                <code>.wp-block-image, .wp-block-gallery</code>
 
                 <p>
                     <?php esc_html_e('You can customize the selectors above to target specific blocks or areas of your site.', 'block-editor-auto-lightbox'); ?>
                 </p>
             </div>
+            </details>
         </div>
         <?php
     }
@@ -434,9 +449,9 @@ class Block_Editor_Auto_Lightbox
 
         wp_enqueue_style(
             'beal-admin-style',
-            BEAL_PLUGIN_URL . 'admin/css/admin.css',
-            array(),
-            BEAL_VERSION
+            BEAL_PLUGIN_URL . 'admin/css/atlas-admin.css',
+            array('dashicons'),
+            (string) filemtime(BEAL_PLUGIN_DIR . 'admin/css/atlas-admin.css')
         );
     }
 
@@ -496,6 +511,11 @@ class Block_Editor_Auto_Lightbox
             'hasAutoWpGallery' => $options['auto_wp_gallery'],
             'blockSelector' => $options['block_selector'],
             'groupPageImages' => $options['group_page_images'],
+            'galleryLabel' => __('Image gallery', 'block-editor-auto-lightbox'),
+            'closeLabel' => __('Close', 'block-editor-auto-lightbox'),
+            'prevLabel' => __('Previous image', 'block-editor-auto-lightbox'),
+            'nextLabel' => __('Next image', 'block-editor-auto-lightbox'),
+            'viewLarger' => __('View larger image', 'block-editor-auto-lightbox'),
             'touchNavigation' => $options['touch_navigation'],
             'loop' => $options['loop'],
             'autoplayVideos' => $options['autoplay_videos'],
@@ -525,5 +545,11 @@ function block_editor_auto_lightbox_init()
     return Block_Editor_Auto_Lightbox::get_instance();
 }
 
-// Start the plugin (use a unique function name to be safe again, I'll stick to basic one for V1 of this new named plugin, but user already had conflict with this. I'll use `beal_plugin_init`.)
+// During activation WordPress has already fired plugins_loaded.
+register_activation_hook(__FILE__, static function () {
+    Block_Editor_Auto_Lightbox::get_instance()->activate();
+});
+register_deactivation_hook(__FILE__, static function () {
+    Block_Editor_Auto_Lightbox::get_instance()->deactivate();
+});
 add_action('plugins_loaded', 'block_editor_auto_lightbox_init');

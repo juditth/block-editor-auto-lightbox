@@ -1,9 +1,9 @@
 === Atlas Auto Lightbox ===
-Contributors: Jitka Klingenbergová
+Contributors: jitka88
 Tags: lightbox, gallery, blocks, image, glightbox
-Requires at least: 6.0
-Tested up to: 6.9
-Stable Tag: 1.0.9
+Requires at least: 7.0
+Tested up to: 7.2
+Stable tag: 2.0.0
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -34,6 +34,14 @@ Atlas Auto Lightbox is a lightweight, zero-configuration plugin that automatical
 Yes! You can add any CSS selector in the plugin settings to target custom blocks or containers.
 
 == Changelog ==
+
+= 2.0.0 =
+
+* Require WordPress 7.0 or later and PHP 8.2 or later.
+* Introduce the shared Atlas settings interface and Czech translations.
+* Update galleries when images are added or removed and respect existing links and native WordPress lightboxes.
+* Improve keyboard focus, translated dialog labels and touch navigation.
+* Remove the stored plugin version on uninstall.
 
 = 1.0.9 =
 
