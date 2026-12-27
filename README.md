@@ -3,7 +3,7 @@ Contributors: jitka88
 Tags: lightbox, gallery, blocks, image, glightbox
 Requires at least: 7.0
 Tested up to: 7.2
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -35,6 +35,9 @@ Atlas Auto Lightbox is a lightweight, zero-configuration plugin that automatical
 Yes! You can add any CSS selector in the plugin settings to target custom blocks or containers.
 
 == Changelog ==
+
+= 2.0.1 =
+* Extend tests for default settings, dynamically inserted gallery images, keyboard focus and download links.
 
 = 2.0.0 =
 

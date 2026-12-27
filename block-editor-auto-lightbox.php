@@ -3,7 +3,7 @@
  * Plugin Name: Atlas Auto Lightbox
  * Plugin URI: https://github.com/juditth/block-editor-auto-lightbox/
  * Description: Automatically adds a lightbox to images in WordPress blocks with support for lazy loading and original image URLs.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: Jitka Klingenbergová
  * Author URI: https://vyladeny-web.cz/atlas-plugins/
  * License: GPLv2 or later
@@ -25,7 +25,7 @@ add_action('init', static function (): void {
     load_plugin_textdomain('block-editor-auto-lightbox', false, dirname(plugin_basename(__FILE__)) . '/languages');
 }, 0);
 
-define('BEAL_VERSION', '2.0.0');
+define('BEAL_VERSION', '2.0.1');
 define('BEAL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('BEAL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('BEAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
