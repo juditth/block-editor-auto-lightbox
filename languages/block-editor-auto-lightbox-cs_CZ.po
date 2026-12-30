@@ -2,7 +2,7 @@
 # Distributed under the plugin license.
 msgid ""
 msgstr ""
-"Project-Id-Version: block-editor-auto-lightbox 2.0.1\n"
+"Project-Id-Version: block-editor-auto-lightbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 12:54+0100\n"
 "PO-Revision-Date: 2026-12-26 12:58+0100\n"
@@ -148,3 +148,6 @@ msgstr "Předchozí obrázek"
 
 msgid "Next image"
 msgstr "Další obrázek"
+
+msgid "Images in post content (%s)"
+msgstr "Obrázky v obsahu příspěvku (%s)"

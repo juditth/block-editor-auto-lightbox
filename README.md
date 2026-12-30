@@ -3,7 +3,7 @@ Contributors: jitka88
 Tags: lightbox, gallery, blocks, image, glightbox
 Requires at least: 7.0
 Tested up to: 7.2
-Stable tag: 2.0.1
+Stable tag: 2.1.0
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,6 +13,8 @@ Automatically adds a responsive lightbox to your WordPress block images. Support
 == Description ==
 
 Atlas Auto Lightbox is a lightweight, zero-configuration plugin that automatically adds a beautiful lightbox to your WordPress image and gallery blocks. Built with the powerful GLightbox library.
+
+Post Content is enabled by default for Bricks (.brxe-post-content), Elementor Pro (.elementor-widget-theme-post-content) and Divi (.et_pb_post_content). Each builder can be disabled independently in General Settings. Custom selectors remain separate.
 
 **Key Features:**
 
@@ -35,6 +37,9 @@ Atlas Auto Lightbox is a lightweight, zero-configuration plugin that automatical
 Yes! You can add any CSS selector in the plugin settings to target custom blocks or containers.
 
 == Changelog ==
+
+= 2.1.0 =
+* Add separate Post Content selectors for Bricks, Elementor Pro and Divi. Respect disabled WordPress image and gallery options inside builders. Keep the viewer above sticky menus and enlarge the close button. Update Plugin Update Checker.
 
 = 2.0.1 =
 * Extend tests for default settings, dynamically inserted gallery images, keyboard focus and download links.

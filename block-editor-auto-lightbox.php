@@ -3,7 +3,7 @@
  * Plugin Name: Atlas Auto Lightbox
  * Plugin URI: https://github.com/juditth/block-editor-auto-lightbox/
  * Description: Automatically adds a lightbox to images in WordPress blocks with support for lazy loading and original image URLs.
- * Version: 2.0.1
+ * Version: 2.1.0
  * Author: Jitka Klingenbergová
  * Author URI: https://vyladeny-web.cz/atlas-plugins/
  * License: GPLv2 or later
@@ -25,7 +25,7 @@ add_action('init', static function (): void {
     load_plugin_textdomain('block-editor-auto-lightbox', false, dirname(plugin_basename(__FILE__)) . '/languages');
 }, 0);
 
-define('BEAL_VERSION', '2.0.1');
+define('BEAL_VERSION', '2.1.0');
 define('BEAL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('BEAL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('BEAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -34,7 +34,7 @@ define('BEAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
  * Plugin Update Checker
  */
 require 'includes/plugin-update-checker/plugin-update-checker.php';
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
+use YahnisElsts\PluginUpdateChecker\v6\PucFactory;
 
 $bealUpdateChecker = PucFactory::buildUpdateChecker(
     'https://vyladeny-web.cz/plugins/block-editor-auto-lightbox/info.json',
@@ -52,6 +52,12 @@ class Block_Editor_Auto_Lightbox
      * Single instance of the class
      */
     private static $instance = null;
+
+    private const POST_CONTENT = [
+        'auto_bricks' => ['Bricks', '.brxe-post-content'],
+        'auto_elementor' => ['Elementor Pro', '.elementor-widget-theme-post-content'],
+        'auto_divi' => ['Divi', '.et_pb_post_content'],
+    ];
 
     /**
      * Get single instance
@@ -120,7 +126,7 @@ class Block_Editor_Auto_Lightbox
             'close_button' => true,
             'close_on_outside_click' => true,
             'preload' => true,
-        );
+        ) + array_fill_keys(array_keys(self::POST_CONTENT), true);
     }
 
     /**
@@ -225,6 +231,24 @@ class Block_Editor_Auto_Lightbox
             )
         );
 
+        foreach (self::POST_CONTENT as $field => [$builder, $selector]) {
+            add_settings_field(
+                $field,
+                $builder,
+                array($this, 'checkbox_field_callback'),
+                'block-editor-auto-lightbox',
+                'beal_general_section',
+                array(
+                    'field' => $field,
+                    'label' => sprintf(
+                        /* translators: %s is the CSS selector of the Post Content element. */
+                        __('Images in post content (%s)', 'block-editor-auto-lightbox'),
+                        $selector
+                    ),
+                )
+            );
+        }
+
         // Custom Block Selector
         add_settings_section(
             'beal_selectors_section',
@@ -301,6 +325,9 @@ class Block_Editor_Auto_Lightbox
         $sanitized['enabled'] = isset($input['enabled']) ? true : false;
         $sanitized['auto_wp_image'] = isset($input['auto_wp_image']) ? true : false;
         $sanitized['auto_wp_gallery'] = isset($input['auto_wp_gallery']) ? true : false;
+        foreach (self::POST_CONTENT as $field => $_) {
+            $sanitized[$field] = isset($input[$field]);
+        }
         $sanitized['block_selector'] = sanitize_textarea_field($input['block_selector'] ?? '');
         $sanitized['group_page_images'] = isset($input['group_page_images']) ? true : false;
         $sanitized['touch_navigation'] = isset($input['touch_navigation']) ? true : false;
@@ -321,7 +348,7 @@ class Block_Editor_Auto_Lightbox
         $options = get_option('beal_settings');
         $field = $args['field'];
         $label = $args['label'];
-        $value = isset($options[$field]) ? $options[$field] : 0;
+        $value = $options[$field] ?? $this->get_default_settings()[$field] ?? false;
 
         echo '<label class="aa-row"><strong>' . esc_html($args['title']) . '</strong>';
         echo '<span class="description">' . esc_html($label) . '</span>';
@@ -428,6 +455,11 @@ class Block_Editor_Auto_Lightbox
                     <?php esc_html_e('Default Block Selectors:', 'block-editor-auto-lightbox'); ?>
                 </h3>
                 <code>.wp-block-image, .wp-block-gallery</code>
+                <ul>
+                    <?php foreach (self::POST_CONTENT as [$builder, $selector]) : ?>
+                        <li><?php echo esc_html($builder); ?> <code><?php echo esc_html($selector); ?></code></li>
+                    <?php endforeach; ?>
+                </ul>
 
                 <p>
                     <?php esc_html_e('You can customize the selectors above to target specific blocks or areas of your site.', 'block-editor-auto-lightbox'); ?>
@@ -505,10 +537,18 @@ class Block_Editor_Auto_Lightbox
             true
         );
 
+        $postSelectors = [];
+        foreach (self::POST_CONTENT as $field => [, $selector]) {
+            if ($options[$field]) {
+                $postSelectors[] = $selector;
+            }
+        }
+
         // Pass settings to JavaScript (options already merged with defaults)
         wp_localize_script('beal-auto-lightbox', 'bealSettings', array(
             'hasAutoWpImage' => $options['auto_wp_image'],
             'hasAutoWpGallery' => $options['auto_wp_gallery'],
+            'postSelectors' => $postSelectors,
             'blockSelector' => $options['block_selector'],
             'groupPageImages' => $options['group_page_images'],
             'galleryLabel' => __('Image gallery', 'block-editor-auto-lightbox'),

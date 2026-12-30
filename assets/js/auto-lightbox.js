@@ -66,8 +66,10 @@
 
         const settings = bealSettings;
         const selectors = [];
-        if (settings.hasAutoWpImage !== false) selectors.push('.wp-block-image');
-        if (settings.hasAutoWpGallery !== false) selectors.push('.wp-block-gallery');
+        // wp_localize_script serializes disabled flags as empty strings.
+        const enabled = value => value === undefined || value === true || value === 1 || value === '1';
+        if (enabled(settings.hasAutoWpImage)) selectors.push('.wp-block-image');
+        if (enabled(settings.hasAutoWpGallery)) selectors.push('.wp-block-gallery');
         for (const raw of (settings.blockSelector || '').split(/[\n,]+/)) {
             const selector = raw.trim();
             if (!selector) continue;
@@ -78,15 +80,19 @@
                 // A typo in one custom selector must not disable the other blocks.
             }
         }
-        if (!selectors.length) return;
         const selector = selectors.join(',');
+        const postSelector = (settings.postSelectors || []).join(',');
+        if (!selector && !postSelector) return;
         const groups = new WeakMap();
 
         function prepare(img) {
             if (img.closest('.wp-lightbox-container, .wp-lightbox-overlay, .glightbox-container, button')) return;
             const gallery = img.closest('.wp-block-gallery');
-            const container = gallery || img.closest(selector);
-            if (!container || (gallery && !gallery.matches(selector))) return;
+            if (gallery && (!selector || !gallery.matches(selector))) return;
+            // Keep explicit selectors and disabled Gutenberg blocks independent of the builder.
+            const container = gallery || (selector && img.closest(selector)) ||
+                (postSelector && !img.closest('.wp-block-image') && img.closest(postSelector));
+            if (!container) return;
 
             const media = img.closest('picture') || img;
             let link = media.closest('a');
@@ -158,6 +164,7 @@
             viewer.openAt(index);
             const dialog = document.getElementById('glightbox-body');
             if (dialog) {
+                dialog.classList.add('beal-dialog');
                 dialog.setAttribute('aria-label', settings.galleryLabel || 'Image gallery');
                 dialog.setAttribute('aria-modal', 'true');
                 dialog.querySelector('.gclose')?.setAttribute('aria-label', settings.closeLabel || 'Close');

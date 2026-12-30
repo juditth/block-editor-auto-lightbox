@@ -2,3 +2,24 @@
 .gslide-description {
     display: none !important;
 }
+
+/* Override GLightbox's important stacking level only for our own viewer. */
+#glightbox-body.beal-dialog {
+    z-index: 2147483647 !important;
+}
+
+#glightbox-body.beal-dialog .gclose {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    background: rgb(0 0 0 / 80%);
+    opacity: 1;
+}
+
+#glightbox-body.beal-dialog .gclose:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}

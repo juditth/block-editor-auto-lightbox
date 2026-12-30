@@ -1,4 +1,4 @@
-# Atlas Auto Lightbox · ověření pracovní verze 2.0.1
+# Atlas Auto Lightbox · ověření pracovní verze 2.1.0
 
 Správce volí bloky a chování. Návštěvník ovládá dialog nad obrázky stránky. Testy používají syntetické obrázky, odkazy a alternativní popisky. Plugin načítá GLightbox ze své distribuce.
 

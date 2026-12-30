@@ -16,6 +16,7 @@ async function fixture(browser, body, settings = {}, options = {}) {
     }));
     await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><base href="https://atlas.invalid/">' + body);
     await page.addStyleTag({path: path.join(assets, 'glightbox/glightbox.min.css')});
+    await page.addStyleTag({path: path.join(assets, 'css/custom-lightbox.css')});
     await page.addScriptTag({path: path.join(assets, 'glightbox/glightbox.min.js')});
     await page.evaluate(options => { window.bealSettings = options; }, {
         loop:true, touchNavigation:true, closeButton:true, closeOnOutsideClick:true, preload:true,
@@ -99,6 +100,33 @@ async function close(page, selector) {
             console.log('PASS original URLs, lazy images, intentional links, native blocks, custom selectors, grouping');
         }
         {
+            const postSelectors = ['.brxe-post-content', '.elementor-widget-theme-post-content', '.et_pb_post_content'];
+            const body = postSelectors.map((selector,i) =>
+                `<section class="${selector.slice(1)}"><div><img src="/post-${i}.jpg"><img src="/more-${i}.jpg"></div>
+                <a href="/detail/"><img src="/link.jpg"></a>${image('single')}${gallery('g'+i,image('group'))}</section>`
+            ).join('') + '<aside><img src="/outside.jpg"></aside><div class="custom"><img src="/custom.jpg"></div>';
+            const {page, errors} = await fixture(browser, body, {
+                postSelectors, blockSelector:'.custom', hasAutoWpImage:'', hasAutoWpGallery:''
+            });
+            assert.equal(await page.locator('a.glightbox').count(),7);
+            assert.equal(await page.locator('aside a, .wp-block-image a, a.glightbox[href="/detail/"]').count(),0);
+            for (const selector of postSelectors) {
+                const link = selector + ' div a:first-child';
+                await open(page, link, 2);
+                await close(page, link);
+            }
+            assert.deepEqual(errors, []);
+            await page.close();
+            const one = await fixture(browser, body, {
+                postSelectors:[postSelectors[1]], hasAutoWpImage:false, hasAutoWpGallery:false
+            });
+            assert.equal(await one.page.locator('a.glightbox').count(),2);
+            assert.equal(await one.page.locator(postSelectors[1]+' a.glightbox').count(),2);
+            assert.deepEqual(one.errors, []);
+            await one.page.close();
+            console.log('PASS builder post content, independent groups, disabled blocks and custom targets');
+        }
+        {
             const {page, errors} = await fixture(browser, gallery('gallery',image('one')) + image('outside'),
                 {hasAutoWpGallery:false});
             assert.equal(await page.locator('#gallery a').count(),0);
@@ -106,6 +134,30 @@ async function close(page, selector) {
             assert.deepEqual(errors, []);
             await page.close();
             console.log('PASS disabled gallery stays untouched');
+        }
+        for (const width of [1280, 375]) {
+            const {page, errors} = await fixture(browser,
+                '<header>Menu</header><main style="padding-top:120px">' + image('header-test') + '</main>',
+                {}, {viewport:{width,height:720},hasTouch:width===375});
+            await page.addStyleTag({content: `
+                header { position:fixed; inset:0 0 auto; height:100px; background:white; z-index:2000000000; }
+                button { padding:24px; }
+            `});
+            await open(page, 'main a', 1);
+            const closeButton = page.locator('#glightbox-body .gclose');
+            const reachable = await closeButton.evaluate(button => {
+                const box = button.getBoundingClientRect();
+                const target = document.elementFromPoint(box.x + box.width/2, box.y + box.height/2);
+                return button.contains(target) && button.querySelector('svg').getBoundingClientRect().width > 0;
+            });
+            assert.ok(reachable, 'Close icon must be visible and clickable above fixed navigation');
+            if (width === 375) await closeButton.tap();
+            else await closeButton.click();
+            await page.waitForSelector('.glightbox-container', {state:'detached'});
+            assert.equal(await page.evaluate(()=>document.elementFromPoint(10,10).tagName),'HEADER');
+            assert.deepEqual(errors, []);
+            await page.close();
+            console.log('PASS close above fixed navigation',width);
         }
         {
             const {page, errors} = await fixture(browser, image('mobile'), {}, {
