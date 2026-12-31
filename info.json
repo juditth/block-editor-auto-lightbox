@@ -2,14 +2,14 @@
   "name": "Atlas Auto Lightbox",
   "author": "Jitka Klingenbergová",
   "author_homepage": "https://vyladeny-web.cz/atlas-plugins/",
-  "version": "2.1.0",
-  "download_url": "https://vyladeny-web.cz/plugins/block-editor-auto-lightbox/block-editor-auto-lightbox-2.1.0.zip",
+  "version": "2.1.1",
+  "download_url": "https://vyladeny-web.cz/plugins/block-editor-auto-lightbox/block-editor-auto-lightbox-2.1.1.zip",
   "requires_php": "8.2",
   "requires": "7.0",
   "tested": "7.2",
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "sections": {
     "description": "Open images in WordPress blocks and Bricks, Elementor Pro or Divi post content in a lightbox.",
-    "changelog": "<h4>2.1.0</h4><ul><li>Add separate Post Content selectors for Bricks, Elementor Pro and Divi. Respect disabled WordPress image and gallery options inside builders. Keep the viewer above sticky menus and enlarge the close button. Update Plugin Update Checker.</li></ul><h4>2.0.1</h4><ul><li>Extend tests for default settings, dynamically inserted gallery images, keyboard focus and download links.</li></ul><h4>2.0.0</h4><ul><li>Require WordPress 7.0 or later and PHP 8.2 or later.</li><li>Introduce the shared Atlas settings interface and Czech translations.</li><li>Update galleries when images are added or removed and respect existing links and native WordPress lightboxes.</li><li>Improve keyboard focus, translated dialog labels and touch navigation.</li><li>Remove the stored plugin version on uninstall.</li></ul><h4>1.0.9</h4><ul><li>Use the Atlas Auto Lightbox display name without changing plugin identifiers.</li><li>Standardize author, GPL license and PHP 8.2+/WordPress 6.0+ requirements.</li><li>Align menu position and provide a localized, permission-aware Settings link.</li><li>Correct documentation and update metadata.</li></ul><h4>1.0.8</h4><ul><li>Fix version number to download next version properly</li></ul><h4>1.0.7</h4><ul><li>Fix visible description</li></ul>"
+    "changelog": "<h4>2.1.1</h4><ul><li>Always show the close button, including for single images and previously saved settings.</li></ul><h4>2.1.0</h4><ul><li>Add separate Post Content selectors for Bricks, Elementor Pro and Divi. Respect disabled WordPress image and gallery options inside builders. Keep the viewer above sticky menus and enlarge the close button. Update Plugin Update Checker.</li></ul><h4>2.0.1</h4><ul><li>Extend tests for default settings, dynamically inserted gallery images, keyboard focus and download links.</li></ul><h4>2.0.0</h4><ul><li>Require WordPress 7.0 or later and PHP 8.2 or later.</li><li>Introduce the shared Atlas settings interface and Czech translations.</li><li>Update galleries when images are added or removed and respect existing links and native WordPress lightboxes.</li><li>Improve keyboard focus, translated dialog labels and touch navigation.</li><li>Remove the stored plugin version on uninstall.</li></ul><h4>1.0.9</h4><ul><li>Use the Atlas Auto Lightbox display name without changing plugin identifiers.</li><li>Standardize author, GPL license and PHP 8.2+/WordPress 6.0+ requirements.</li><li>Align menu position and provide a localized, permission-aware Settings link.</li><li>Correct documentation and update metadata.</li></ul><h4>1.0.8</h4><ul><li>Fix version number to download next version properly</li></ul><h4>1.0.7</h4><ul><li>Fix visible description</li></ul>"
   }
 }

@@ -153,7 +153,8 @@
                 touchNavigation: settings.touchNavigation,
                 loop: settings.loop,
                 autoplayVideos: settings.autoplayVideos,
-                closeButton: settings.closeButton,
+                // Older cached pages may still pass closeButton: false.
+                closeButton: true,
                 closeOnOutsideClick: settings.closeOnOutsideClick,
                 preload: settings.preload,
                 descPosition: false

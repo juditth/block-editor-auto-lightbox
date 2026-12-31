@@ -41,7 +41,7 @@ class BEAL_Lightbox_Handler
             'touchNavigation' => isset($options['touch_navigation']) ? $options['touch_navigation'] : true,
             'loop' => isset($options['loop']) ? $options['loop'] : true,
             'autoplayVideos' => isset($options['autoplay_videos']) ? $options['autoplay_videos'] : true,
-            'closeButton' => isset($options['close_button']) ? $options['close_button'] : true,
+            'closeButton' => true,
             'closeOnOutsideClick' => isset($options['close_on_outside_click']) ? $options['close_on_outside_click'] : true,
             'preload' => isset($options['preload']) ? $options['preload'] : true,
         );

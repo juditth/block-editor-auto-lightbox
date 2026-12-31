@@ -25,9 +25,13 @@ try {
     $options = $plugin->sanitize_settings(['enabled'=>'1','auto_elementor'=>'1']);
 } finally { restore_error_handler(); }
 checkLightbox($options['enabled'] && !$options['loop'] && $options['block_selector'] === '', 'optional fields');
+checkLightbox($options['close_button'] === true, 'saving settings retains the close button');
+$options['close_button'] = false;
 update_option('beal_settings', $options);
+checkLightbox(BEAL_Lightbox_Handler::get_config()['closeButton'] === true, 'legacy settings cannot hide close button');
 $plugin->enqueue_frontend_assets();
 $inline = wp_scripts()->get_data('beal-auto-lightbox','data');
+checkLightbox(preg_match('/"closeButton":(?:true|"1")/', $inline), 'legacy settings enable close on frontend');
 checkLightbox(str_contains($inline, '"postSelectors":[".elementor-widget-theme-post-content"]'), 'only the enabled builder reaches the frontend');
 checkLightbox(wp_script_is('beal-auto-lightbox', 'enqueued') && wp_style_is('glightbox','enqueued'), 'enabled loads assets');
 checkLightbox($plugin->add_settings_link([]) === [], 'anonymous user has no settings link');

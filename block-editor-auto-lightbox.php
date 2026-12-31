@@ -3,7 +3,7 @@
  * Plugin Name: Atlas Auto Lightbox
  * Plugin URI: https://github.com/juditth/block-editor-auto-lightbox/
  * Description: Automatically adds a lightbox to images in WordPress blocks with support for lazy loading and original image URLs.
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Jitka Klingenbergová
  * Author URI: https://vyladeny-web.cz/atlas-plugins/
  * License: GPLv2 or later
@@ -25,7 +25,7 @@ add_action('init', static function (): void {
     load_plugin_textdomain('block-editor-auto-lightbox', false, dirname(plugin_basename(__FILE__)) . '/languages');
 }, 0);
 
-define('BEAL_VERSION', '2.1.0');
+define('BEAL_VERSION', '2.1.1');
 define('BEAL_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('BEAL_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('BEAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -333,7 +333,8 @@ class Block_Editor_Auto_Lightbox
         $sanitized['touch_navigation'] = isset($input['touch_navigation']) ? true : false;
         $sanitized['loop'] = isset($input['loop']) ? true : false;
         $sanitized['autoplay_videos'] = isset($input['autoplay_videos']) ? true : false;
-        $sanitized['close_button'] = isset($input['close_button']) ? true : false;
+        // The close control is required and has no checkbox in the form.
+        $sanitized['close_button'] = true;
         $sanitized['close_on_outside_click'] = isset($input['close_on_outside_click']) ? true : false;
         $sanitized['preload'] = isset($input['preload']) ? true : false;
 
@@ -559,7 +560,7 @@ class Block_Editor_Auto_Lightbox
             'touchNavigation' => $options['touch_navigation'],
             'loop' => $options['loop'],
             'autoplayVideos' => $options['autoplay_videos'],
-            'closeButton' => $options['close_button'],
+            'closeButton' => true,
             'closeOnOutsideClick' => $options['close_on_outside_click'],
             'preload' => $options['preload'],
         ));

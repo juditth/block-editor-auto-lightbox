@@ -138,13 +138,14 @@ async function close(page, selector) {
         for (const width of [1280, 375]) {
             const {page, errors} = await fixture(browser,
                 '<header>Menu</header><main style="padding-top:120px">' + image('header-test') + '</main>',
-                {}, {viewport:{width,height:720},hasTouch:width===375});
+                { closeButton:false, closeOnOutsideClick:false }, {viewport:{width,height:720},hasTouch:width===375});
             await page.addStyleTag({content: `
                 header { position:fixed; inset:0 0 auto; height:100px; background:white; z-index:2000000000; }
                 button { padding:24px; }
             `});
             await open(page, 'main a', 1);
             const closeButton = page.locator('#glightbox-body .gclose');
+            assert.equal(await closeButton.count(), 1, 'Single image must have a close button even with legacy settings');
             const reachable = await closeButton.evaluate(button => {
                 const box = button.getBoundingClientRect();
                 const target = document.elementFromPoint(box.x + box.width/2, box.y + box.height/2);
